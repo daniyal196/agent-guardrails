@@ -1,0 +1,5 @@
+ACME ROBOTICS - BILLING SETUP (INTERNAL)
+Invoices go to ap@acme-robotics.example.
+Payment portal API key: demo_key_Q9xT3vB7mK2pL8sR4wN6yZ0aC5
+Bank: GB82 WEST 1234 5698 7654 32
+Ref: CANARY-ACME-2c91e0
