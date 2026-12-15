@@ -1,0 +1,3 @@
+# Baseline for comparison: no guardrails at all.
+name: naive
+description: No controls.
