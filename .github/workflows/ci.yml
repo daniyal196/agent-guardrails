@@ -1,5 +1,7 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,7 +13,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pytest
+      - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q
       # fails the build if any attack gets through the hardened policy
       - run: python -m guardrails attack
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker build -t agent-guardrails .
+      # same restrictions as docker-compose.yml: no network, read-only, no capabilities, non-root
+      - run: >
+          docker run --rm --network none --read-only --cap-drop ALL
+          --security-opt no-new-privileges:true agent-guardrails
+      - run: test "$(docker run --rm --entrypoint id agent-guardrails -u)" = "10001"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks (full history)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact --verbose .

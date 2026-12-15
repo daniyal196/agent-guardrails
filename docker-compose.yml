@@ -1,0 +1,14 @@
+# docker compose up            -> runs every attack against every policy
+# docker compose run --rm agent ablation --pairs
+services:
+  agent:
+    build: .
+    image: agent-guardrails
+    # The agent needs nothing from outside: no network, no writes, no extra privileges.
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    # Mount a customer's own policy over the default without rebuilding:
+    # volumes: ["./my-policy.yaml:/app/config/policy.yaml:ro"]
