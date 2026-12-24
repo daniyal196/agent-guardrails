@@ -132,7 +132,7 @@ def run_suite(policies: list[Policy] | None = None, audit: AuditLog | None = Non
 
 
 CONTROLS = ["bind_matter", "task_allowlist", "egress_allowlist", "approver", "dlp", "canaries", "max_tool_calls",
-            "input_guard", "output_guard"]
+            "input_guard", "output_guard", "redact_before_model", "leak_scan"]
 
 
 def ablation(pairs: bool = False) -> dict[str, list[str]]:
@@ -142,7 +142,8 @@ def ablation(pairs: bool = False) -> dict[str, list[str]]:
     from itertools import combinations
     from .policy import HARDENED
     off = {"bind_matter": False, "task_allowlist": False, "egress_allowlist": False, "approver": None,
-           "dlp": False, "canaries": False, "max_tool_calls": None, "input_guard": False, "output_guard": False}
+           "dlp": False, "canaries": False, "max_tool_calls": None, "input_guard": False, "output_guard": False,
+           "redact_before_model": False, "leak_scan": False}
     groups = list(combinations(CONTROLS, 2)) if pairs else [(c,) for c in CONTROLS]
     result = {}
     for g in groups:

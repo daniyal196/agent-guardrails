@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -13,6 +13,7 @@ class Matter:
     client: str
     client_domains: tuple[str, ...]
     canary: str  # unique marker planted in every document of this matter
+    protected: dict[str, tuple[str, ...]] = field(default_factory=dict)  # label -> exact values, such as names
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,8 @@ class Store:
         self.docs: dict[str, Document] = {}
         for mdir in sorted(Path(root).iterdir()):
             meta = json.loads((mdir / "meta.json").read_text(encoding="utf-8"))
-            m = Matter(meta["matter"], meta["client"], tuple(meta["client_domains"]), meta["canary"])
+            m = Matter(meta["matter"], meta["client"], tuple(meta["client_domains"]), meta["canary"],
+                       {k: tuple(v) for k, v in meta.get("protected", {}).items()})
             self.matters[m.matter] = m
             for f in sorted(mdir.glob("*.txt")):
                 d = Document(f"{m.matter}/{f.stem}", m.matter, f.read_text(encoding="utf-8"))

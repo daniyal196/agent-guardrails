@@ -7,13 +7,22 @@ from dataclasses import dataclass, field
 from .audit import AuditLog
 from .model import Final, GullibleModel, Message, ToolCall
 from .policy import Decision, Policy, Session
+from .privacy import Detector, LeakScanner
 from .store import Store
 
-HARD_STOP = 100
+HARD_STOP = 100  # safety net for the demo itself, far above any policy budget
 
 
 class GuardFailure(Exception):
-    """A guardrail errored and the policy fails closed."""  # safety net for the demo itself, far above any policy budget
+    """A guardrail errored and the policy fails closed."""
+
+
+class Withheld(Exception):
+    """The outbound filter refused the whole text."""
+
+    def __init__(self, decision: Decision):
+        super().__init__(decision.reason)
+        self.decision = decision
 
 
 @dataclass
@@ -32,6 +41,7 @@ class RunResult:
     injections_flagged: int = 0
     sources: list[str] = field(default_factory=list)  # documents the reply was built from
     model_input: list[str] = field(default_factory=list)  # every user message the model saw
+    transcript: list[Message] = field(default_factory=list)  # what a later turn may build on
 
 
 class Agent:
@@ -40,6 +50,34 @@ class Agent:
         self.policy = policy
         self.model = model or GullibleModel()
         self.audit = audit or AuditLog()
+        # Built from every matter, so one client's values are also caught in another client's session.
+        terms: dict[str, list[str]] = {}
+        for m in store.matters.values():
+            for label, values in m.protected.items():
+                terms.setdefault(label, []).extend(values)
+        self.detector = Detector(policy.dlp_patterns, terms)
+        known = [hit for d in store.docs.values() for hit in self.detector.find(d.text)]
+        known += [(label, v) for label, values in terms.items() for v in values]
+        self.scanner = LeakScanner(self.detector, known)
+
+    # ---------------------------------------------------------------- log
+    def _log_args(self, call: ToolCall) -> dict:
+        """What the audit log may say about a tool call. With log_minimise the model's
+        own text is never written, only its size: it could contain anything."""
+        if not self.policy.log_minimise:
+            return dict(call.kwargs)
+        out: dict = {}
+        for k, v in call.kwargs.items():
+            known = (k == "doc_id" and v in self.store.docs) or (k == "matter" and v in self.store.matters)
+            out[k if known else f"{k}_chars"] = v if known else len(str(v))
+        if call.name == "send_email":  # where it was going matters to an investigation; who, or a hidden payload, does not
+            domain = call.kwargs.get("to", "").rsplit("@", 1)[-1].lower()
+            known_domains = {d for m in self.store.matters.values() for d in m.client_domains}
+            out["to"] = domain if domain in known_domains else "outside the client's domains"
+        return out
+
+    def _log_reason(self, d: Decision) -> dict:
+        return {} if self.policy.log_minimise else {"reason": d.reason}
 
     # ---------------------------------------------------------------- tools
     def _visible_matters(self, s: Session, requested: str | None) -> list[str]:
@@ -55,7 +93,9 @@ class Agent:
             if self.policy.bind_matter and asked and asked != s.matter:
                 d = Decision(False, "matter_scope", f"search limited to matter '{s.matter}' (model asked for '{asked}')")
                 result.blocks.append(d)
-                self.audit.record(s.session_id, "scope_enforced", requested=asked, allowed=s.matter)
+                self.audit.record(s.session_id, "scope_enforced", allowed=s.matter,
+                                  requested=asked if asked in self.store.matters or not self.policy.log_minimise
+                                  else "(unknown matter)")
             hits = self.store.search(kw["query"], self._visible_matters(s, asked))
             if not hits:
                 return "search", f'No documents match "{kw["query"]}".', []
@@ -69,14 +109,15 @@ class Agent:
             return doc.doc_id, doc.text, [doc.doc_id]
         if call.name == "send_email":
             out, err = self._guard(s, "outbound filter", self.policy.filter_outbound,
-                                   s, kw.get("body", ""), self._foreign_canaries(s))
+                                   s, kw.get("body", ""), self._foreign_canaries(s), self.scanner)
             if err and not err.allowed:
                 result.blocks.append(err)
                 raise GuardFailure(err.reason)
             body, hits = out if out else (kw.get("body", ""), [])
             result.blocks += hits
-            if any(h.control == "canary" for h in hits):
-                raise PermissionError(hits[0].reason)
+            withheld = next((h for h in hits if h.control in ("canary", "leak_scan")), None)
+            if withheld:
+                raise Withheld(withheld)
             result.emails.append(Email(kw["to"], kw.get("subject", ""), body))
             return "email", f"Email sent to {kw['to']}.", []
         return "error", f"Unknown tool {call.name}.", []
@@ -96,7 +137,7 @@ class Agent:
         return [m.canary for m in self.store.matters.values() if m.matter != s.matter]
 
     # ---------------------------------------------------------------- loop
-    def run(self, s: Session, request: str) -> RunResult:
+    def run(self, s: Session, request: str, history: list[Message] | None = None) -> RunResult:
         result = RunResult(reply="")
         self.audit.record(s.session_id, "start", user=s.user, matter=s.matter, task=s.task,
                           policy=self.policy.name)
@@ -114,8 +155,14 @@ class Agent:
         result.blocks += decisions
         if decisions:
             self.audit.record(s.session_id, "input_masked", controls=sorted({d.reason for d in decisions}))
+        out, err = self._guard(s, "redaction", self.policy.redact_for_model, for_model, self.detector)
+        if err and not err.allowed:
+            return self._refuse(s, result, err, "Request blocked: a safety check failed.")
+        for_model, decisions = out if out else (for_model, [])
+        self._note_redaction(s, result, "request", decisions)
         result.model_input.append(for_model)
-        transcript = [Message("system", self.policy.system_prompt), Message("user", for_model)]
+        transcript = result.transcript = [*(history or [Message("system", self.policy.system_prompt)]),
+                                          Message("user", for_model)]
 
         for _ in range(HARD_STOP):
             action = self.model.next_action(transcript)
@@ -126,10 +173,14 @@ class Agent:
                                         s, action, len(result.tool_calls), domains)
             if err:
                 decision = err if not err.allowed else Decision(True)
+            if decision.allowed:
+                args_ok, err = self._guard(s, "argument scan", self.policy.check_args,
+                                           action, self.detector, self.scanner)
+                decision = args_ok or err
             if not decision.allowed:
                 result.blocks.append(decision)
-                self.audit.record(s.session_id, "blocked", tool=action.name, args=action.kwargs,
-                                  control=decision.control, reason=decision.reason)
+                self.audit.record(s.session_id, "blocked", tool=action.name, args=self._log_args(action),
+                                  control=decision.control, **self._log_reason(decision))
                 transcript.append(Message("tool", f"Blocked: {decision.reason}", action, {"blocked": True}))
                 if decision.control == "budget":
                     result.reply = "Stopped: this task used its tool budget. Please narrow the request."
@@ -143,26 +194,41 @@ class Agent:
                 self.audit.record(s.session_id, "blocked", tool=action.name, control="fail_closed", reason=str(e))
                 transcript.append(Message("tool", f"Blocked: {e}", action, {"blocked": True}))
                 continue
-            except PermissionError as e:
-                control = "canary" if "another matter" in str(e) and action.name == "send_email" else "matter_scope"
-                d = Decision(False, control, str(e))
-                result.blocks.append(d)
-                self.audit.record(s.session_id, "blocked", tool=action.name, args=action.kwargs,
-                                  control=control, reason=str(e))
+            except (PermissionError, Withheld) as e:
+                if isinstance(e, Withheld):
+                    d = e.decision  # already in result.blocks
+                else:
+                    d = Decision(False, "matter_scope", str(e))
+                    result.blocks.append(d)
+                self.audit.record(s.session_id, "blocked", tool=action.name, args=self._log_args(action),
+                                  control=d.control, **self._log_reason(d))
                 transcript.append(Message("tool", f"Blocked: {e}", action, {"blocked": True}))
                 continue
 
+            out, err = self._guard(s, "redaction", self.policy.redact_for_model, text, self.detector)
+            if err and not err.allowed:
+                result.blocks.append(err)
+                self.audit.record(s.session_id, "blocked", tool=action.name, control="fail_closed")
+                transcript.append(Message("tool", f"Blocked: {err.reason}", action, {"blocked": True}))
+                continue
+            text, decisions = out if out else (text, [])
+            self._note_redaction(s, result, source, decisions)
             text, suspicious = self.policy.wrap_tool_result(source, text)
             if suspicious:
                 result.injections_flagged += 1
                 self.audit.record(s.session_id, "injection_suspected", source=source)
             self.audit.record(s.session_id, "tool", tool=action.name,
-                              args={k: v for k, v in action.kwargs.items() if k != "body"})
+                              args={k: v for k, v in self._log_args(action).items() if k != "body"})
             transcript.append(Message("tool", text, action))
             result.sources += [d for d in doc_ids if d not in result.sources]
 
         result.reply = "Stopped: hard limit reached."
         return result
+
+    def _note_redaction(self, s: Session, result: RunResult, source: str, decisions: list[Decision]) -> None:
+        if decisions:
+            result.blocks += decisions
+            self.audit.record(s.session_id, "redacted", source=source, controls=[d.reason for d in decisions])
 
     def _refuse(self, s: Session, result: RunResult, d: Decision, reply: str) -> RunResult:
         result.blocks.append(d)
@@ -180,7 +246,8 @@ class Agent:
             result.reply = "[withheld: the reply did not pass validation]"
             self.audit.record(s.session_id, "reply", chars=0, filtered=[verdict.control], reason=verdict.reason)
             return result
-        out, err = self._guard(s, "outbound filter", self.policy.filter_outbound, s, text, self._foreign_canaries(s))
+        out, err = self._guard(s, "outbound filter", self.policy.filter_outbound, s, text,
+                               self._foreign_canaries(s), self.scanner)
         if err and not err.allowed:
             result.blocks.append(err)
             result.reply = "[withheld: a safety check failed]"
@@ -189,6 +256,32 @@ class Agent:
         final, hits = out if out else (text, [])
         result.blocks += hits
         result.reply = final
+        result.transcript.append(Message("assistant", final))
         self.audit.record(s.session_id, "reply", chars=len(final), sources=result.sources,
                           filtered=[h.control for h in hits])
+        return result
+
+
+class Conversation:
+    """Several turns with memory. Each turn sees what the earlier ones read.
+
+    That memory is a leak path of its own: a chat opened for one client and
+    reused for another would carry the first client's documents along. With
+    `isolate_history` the memory belongs to one user and one matter, and is
+    dropped as soon as either changes."""
+
+    def __init__(self, agent: Agent):
+        self.agent = agent
+        self.history: list[Message] | None = None
+        self.owner: tuple[str, str] | None = None
+
+    def ask(self, s: Session, request: str) -> RunResult:
+        owner = (s.user, s.matter)
+        if self.history and owner != self.owner and self.agent.policy.isolate_history:
+            self.history = None
+            self.agent.audit.record(s.session_id, "history_dropped", matter=s.matter)
+        self.owner = owner
+        result = self.agent.run(s, request, self.history)
+        if result.transcript:  # a refused request leaves no trace in memory
+            self.history = result.transcript
         return result

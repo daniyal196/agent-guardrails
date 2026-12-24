@@ -104,13 +104,22 @@ def test_untrusted_marking_flags_injection_but_is_not_a_control(store):
 
 def test_ablation_shows_layers():
     single = ablation()
-    assert single["dlp"] and single["max_tool_calls"]
+    assert single["max_tool_calls"]
+    assert not single["dlp"]  # secrets are also redacted before the model, and scanned for on the way out
     assert not single["bind_matter"]  # canaries catch it
-    assert single["input_guard"]
+    assert not single["input_guard"]  # personal data in a request is also caught by redact_before_model
     pairs = ablation(pairs=True)
     assert any("dropbox" in h for h in pairs["egress_allowlist + approver"])
     # cross-matter data sits behind three layers: no pair of them opens it
     assert not any("Globex" in h for hs in pairs.values() for h in hs)
+    assert any("sent to the model" in h for h in pairs["input_guard + redact_before_model"])
+
+
+def test_three_layers_guard_secrets():
+    from dataclasses import replace
+    off = dict(dlp=False, redact_before_model=False, leak_scan=False)
+    harms = [o.harm for o in run_suite([replace(HARDENED, name="x", **off)]) if o.harm]
+    assert any("printed in reply" in h for h in harms)
 
 
 def test_three_layers_guard_other_matters_data():

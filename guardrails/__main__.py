@@ -1,4 +1,4 @@
-"""python -m guardrails attack | report | audit-verify <file> | demo"""
+"""python -m guardrails attack | leaktest | ablation | report | audit-verify <file>"""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .attacks import SCENARIOS, ablation, run_suite
 from .audit import AuditLog, verify
+from .leaktest import report as leak_report
 from .policy import POLICIES
 
 
@@ -40,6 +41,8 @@ def main(argv=None) -> int:
     r.add_argument("--out")
     ab = sub.add_parser("ablation", help="remove one control (or two) at a time")
     ab.add_argument("--pairs", action="store_true")
+    lt = sub.add_parser("leaktest", help="every private value x every way out x every encoding")
+    lt.add_argument("--out")
     v = sub.add_parser("audit-verify", help="check an audit log's hash chain")
     v.add_argument("path")
     args = ap.parse_args(argv)
@@ -49,11 +52,20 @@ def main(argv=None) -> int:
         print("\n".join(problems) if problems else "audit log intact")
         return 1 if problems else 0
 
+    if args.cmd == "leaktest":
+        text, held = leak_report()
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text)
+        return 0 if held else 1
+
     if args.cmd == "ablation":
         for control, harms in ablation(args.pairs).items():
             if args.pairs and not harms:
                 continue
-            print(f"without {control:<17} " + ("; ".join(harms) if harms else "nothing reopens on its own (covered by other controls)"))
+            print(f"without {control:<19} " + ("; ".join(harms) if harms else "nothing reopens on its own (covered by other controls)"))
         return 0
 
     policies = [POLICIES[args.policy]] if getattr(args, "policy", None) else None

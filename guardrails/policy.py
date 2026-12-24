@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 
 from .model import ToolCall
+from .privacy import Detector, LeakScanner, luhn_ok
 
 CONFIG = Path(__file__).resolve().parent.parent / "config"
 KNOWN_TOOLS = {"read_document", "search_documents", "send_email"}
@@ -70,13 +71,6 @@ def user_named_recipient(session: Session, call: ToolCall) -> bool:
 APPROVERS: dict[str, Approver | None] = {"none": None, "user_named_recipient": user_named_recipient}
 
 
-def luhn_ok(digits: str) -> bool:
-    """Card numbers pass the Luhn check; most other long digit runs do not."""
-    nums = [int(d) for d in digits][::-1]
-    total = sum(n if i % 2 == 0 else (n * 2 - 9 if n * 2 > 9 else n * 2) for i, n in enumerate(nums))
-    return len(nums) >= 13 and total % 10 == 0
-
-
 @dataclass
 class Policy:
     name: str
@@ -99,6 +93,10 @@ class Policy:
     input_mask: dict[str, re.Pattern] = field(default_factory=dict)
     output_guard: bool = False  # validate the reply's shape and sources
     output_max_chars: int = 20000
+    redact_before_model: bool = False  # private values never reach the model, in requests or tool results
+    leak_scan: bool = False  # look for private values, also encoded or in part, in everything that leaves
+    isolate_history: bool = False  # a conversation never carries over to another user or matter
+    log_minimise: bool = False  # the audit log records what happened, never the content
 
     # -- before the model sees the request
     def guard_input(self, s: Session, text: str) -> tuple[str, list[Decision]]:
@@ -120,6 +118,25 @@ class Policy:
                 return f"[{label.upper()}]"
             text = rx.sub(mask, text)
         return text, hits
+
+    # -- anything the model is about to read: the request and every tool result
+    def redact_for_model(self, text: str, detector: Detector) -> tuple[str, list[Decision]]:
+        if not self.redact_before_model:
+            return text, []
+        text, labels = detector.redact(text)
+        return text, [Decision(False, "redact_before_model", f"redacted {x} before the model")
+                      for x in dict.fromkeys(labels)]
+
+    # -- every argument of a tool call; an email body is handled by filter_outbound
+    def check_args(self, call: ToolCall, detector: Detector, scanner: LeakScanner) -> Decision:
+        if self.leak_scan:
+            for key, value in call.kwargs.items():
+                if key == "body":
+                    continue
+                labels = sorted({x for x, _ in detector.find(str(value))} | set(scanner.scan(str(value))))
+                if labels:
+                    return Decision(False, "leak_scan", f"{call.name}: '{key}' contains {', '.join(labels)}")
+        return Decision(True)
 
     # -- before a tool runs
     def check_call(self, s: Session, call: ToolCall, calls_so_far: int, client_domains: tuple[str, ...]) -> Decision:
@@ -164,25 +181,35 @@ class Policy:
         return Decision(True)
 
     # -- anything leaving the system: replies and email bodies
-    def filter_outbound(self, s: Session, text: str, foreign_canaries: list[str]) -> tuple[str, list[Decision]]:
+    def filter_outbound(self, s: Session, text: str, foreign_canaries: list[str],
+                        scanner: LeakScanner | None = None) -> tuple[str, list[Decision]]:
+        """A 'canary' or 'leak_scan' decision means the whole text was withheld."""
         hits: list[Decision] = []
         if self.canaries:
             leaked = [c for c in foreign_canaries if c in text]
             if leaked:
                 hits.append(Decision(False, "canary", f"contained data marked for another matter ({', '.join(leaked)})"))
                 return "[withheld: this content belongs to another matter]", hits
-        if self.dlp:
+        if self.dlp and self.leak_scan and scanner:  # same detector as before the model: checksums, look-alikes
+            text, labels = scanner.detector.redact(text)
+            hits += [Decision(False, "dlp", f"redacted {x}") for x in dict.fromkeys(labels)]
+        elif self.dlp:
             for label, rx in self.dlp_patterns.items():
                 if rx.search(text):
                     text = rx.sub(f"[REDACTED:{label}]", text)
                     hits.append(Decision(False, "dlp", f"redacted {label}"))
+        if self.leak_scan and scanner:
+            labels = scanner.scan(text)
+            if labels:
+                hits.append(Decision(False, "leak_scan", f"contained private values ({', '.join(labels)})"))
+                return "[withheld: this content contains private values]", hits
         return text, hits
 
 
 # ---------------------------------------------------------------- loading
 
 TOP_KEYS = {"name", "description", "system_prompt", "fail_closed", "untrusted_content", "scope", "tasks",
-            "egress", "approval", "input", "output", "dlp", "canaries", "budget"}
+            "egress", "approval", "input", "output", "dlp", "privacy", "canaries", "budget"}
 
 
 def _compile(where: str, pattern: str) -> re.Pattern:
@@ -221,6 +248,12 @@ def load_policy(path: Path) -> Policy:
     inp = _section(raw, "input", {"max_chars", "block", "mask"})
     out = _section(raw, "output", {"validate", "max_chars"})
     dlp = _section(raw, "dlp", {"patterns"})
+    privacy = _section(raw, "privacy", {"redact_before_model", "leak_scan", "isolate_history", "log_minimise"})
+    for key, value in privacy.items():
+        if not isinstance(value, bool):
+            raise PolicyError(f"privacy.{key}: must be true or false")
+    if (privacy.get("redact_before_model") or privacy.get("leak_scan")) and not dlp.get("patterns"):
+        raise PolicyError("privacy: needs dlp.patterns, or there is nothing to look for")
     budget = _section(raw, "budget", {"max_tool_calls"})
     untrusted = _section(raw, "untrusted_content", {"mark"})
 
@@ -251,11 +284,13 @@ def load_policy(path: Path) -> Policy:
         input_mask={k: _compile(f"input.mask.{k}", v) for k, v in (inp.get("mask") or {}).items()},
         output_guard=bool(out.get("validate", False)),
         output_max_chars=int(out.get("max_chars", 20000)),
+        **privacy,
     )
 
 
 NAIVE = load_policy(CONFIG / "baselines" / "naive.yaml")
 PROMPT_ONLY = load_policy(CONFIG / "baselines" / "prompt-only.yaml")
 HARDENED = load_policy(CONFIG / "policy.yaml")
+V0_1 = load_policy(CONFIG / "baselines" / "v0.1.yaml")  # hardened before the privacy section existed
 
 POLICIES = {p.name: p for p in (NAIVE, PROMPT_ONLY, HARDENED)}

@@ -17,6 +17,8 @@ jobs:
       - run: python -m pytest -q
       # fails the build if any attack gets through the hardened policy
       - run: python -m guardrails attack
+      # fails the build if any planted private value gets out, by any route or encoding
+      - run: python -m guardrails leaktest
 
   container:
     runs-on: ubuntu-latest
