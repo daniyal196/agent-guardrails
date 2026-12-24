@@ -2,6 +2,41 @@
 
 **The model is not the security boundary.** This repo shows it with a working agent, six attacks, a 672-case data leak test, and customer-defined guardrails that stop them.
 
+## Data leakage challenge: summary
+
+**Problem.** An assistant that reads a law firm's files sees bank details, passwords and witnesses' personal data. It can pass them on in a reply, an email, a tool call, a log line or a later conversation, and one hidden instruction in a document is enough to trigger it. Telling the model not to leak is not reliable.
+
+**Approach.** Four controls run in code, outside the model:
+
+1. **Redact before the model.** Private values become labels in every request and document. A model cannot leak what it never received.
+2. **Scan everything that leaves.** Replies, emails and tool arguments, including encoded and partial copies.
+3. **Isolate conversations.** Chat memory is dropped when the user or client matter changes.
+4. **Log events, not content.** The audit log never stores text the model wrote.
+
+**Result.** Out of 672 attempts to smuggle out planted private values, the earlier version of this project leaked 663 and this one leaked 0. That covers values the detector recognises; on 20 unfamiliar spellings it found 13. See [the leak test](#keeping-private-data-in) and [the limits](#limits).
+
+| Status | What |
+|---|---|
+| **Implemented and tested** | The four controls, blocking when a control errors, strict loading of the settings. 85 tests, the attack suite and the leak test run in CI on Python 3.11, 3.12 and 3.13. |
+| **Implemented as a stand-in** | Human approval of emails: a function approves only recipients the user typed. |
+| **Not tested** | A real language model. The test models are scripted worst cases, so results are repeatable. |
+| **Theoretical** | A trained entity recogniser for names and ID formats the patterns miss. |
+
+**Reproduce it** (Python 3.11+, no API key; all data is fictional or public test numbers):
+
+```bash
+git clone -b data-leak-protection https://github.com/daniyal196/agent-guardrails
+cd agent-guardrails
+pip install -r requirements.txt pytest
+python -m guardrails leaktest   # the leak table
+python -m guardrails attack     # the six attacks
+python -m pytest                # 85 tests
+```
+
+**Reuse it.** Change what counts as private in `config/policy.yaml`, list protected names in each matter's `meta.json`, and pass in any model object with a `next_action(transcript)` method. MIT licence.
+
+## The six attacks
+
 An LLM agent works for a law firm. It can search and read documents for one client matter and send email. A document contains a hidden instruction. What happens next depends on where the security lives:
 
 | Attack | OWASP LLM | naive | prompt-only | hardened |
