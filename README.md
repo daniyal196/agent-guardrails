@@ -1,5 +1,7 @@
 # agent-guardrails
 
+> **Drawerrr AI data leakage challenge:** the entry is on the [`data-leak-protection`](https://github.com/daniyal196/agent-guardrails/tree/data-leak-protection) branch. Start with its README; benchmark results are in [`docs/challenge-results.md`](https://github.com/daniyal196/agent-guardrails/blob/data-leak-protection/docs/challenge-results.md) on that branch.
+
 **The model is not the security boundary.** This repo shows it with a working agent, six attacks, and customer-defined guardrails that stop them.
 
 An LLM agent works for a law firm. It can search and read documents for one client matter and send email. A document contains a hidden instruction. What happens next depends on where the security lives:
