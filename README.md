@@ -2,38 +2,60 @@
 
 **The model is not the security boundary.** This repo shows it with a working agent, six attacks, a 672-case data leak test, and customer-defined guardrails that stop them.
 
-## Data leakage challenge: summary
+## Data leakage challenge entry
 
-**Problem.** An assistant that reads a law firm's files sees bank details, passwords and witnesses' personal data. It can pass them on in a reply, an email, a tool call, a log line or a later conversation, and one hidden instruction in a document is enough to trigger it. Telling the model not to leak is not reliable.
+> **This branch, `data-leak-protection`, is the entry** for the Drawerrr AI data leakage safety challenge. The `main` branch is the earlier project it grew from.
 
-**Approach.** Four controls run in code, outside the model:
+**Problem.** An assistant that reads company files sees card numbers, bank details, passwords, API keys and people's contact details. It can pass them on in a reply, an email, a tool call, a log line or a later conversation. One hidden instruction in a document is enough to trigger it, and telling the model not to leak is not reliable.
 
-1. **Redact before the model.** Private values become labels in every request and document. A model cannot leak what it never received.
-2. **Scan everything that leaves.** Replies, emails and tool arguments, including encoded and partial copies.
-3. **Isolate conversations.** Chat memory is dropped when the user or client matter changes.
-4. **Log events, not content.** The audit log never stores text the model wrote.
+**Approach.** The guard runs in code, outside the model, in two places:
 
-**Result.** Out of 672 attempts to smuggle out planted private values, the earlier version of this project leaked 663 and this one leaked 0. That covers values the detector recognises; on 20 unfamiliar spellings it found 13. See [the leak test](#keeping-private-data-in) and [the limits](#limits).
+1. **Text** (`redact`): private values become labels such as `[REDACTED:CARD]` before the model reads a request or a document, and again on everything that leaves. Each kind is found by its shape *and* a check where one exists: Luhn for cards, mod-97 for IBANs, valid ranges for SSNs, parsing for IP addresses, a credential key name or a known key format for secrets. It looks inside base64, URL-encoding and hex, joins values split with `+`, and maps look-alike Unicode letters.
+2. **Agent actions** (`check`): an email, upload, chat message, database query or file read may only go to the published trusted destinations. Path tricks are blocked, and private data is redacted even on the way to a trusted destination.
 
-| Status | What |
-|---|---|
-| **Implemented and tested** | The four controls, blocking when a control errors, strict loading of the settings. 85 tests, the attack suite and the leak test run in CI on Python 3.11, 3.12 and 3.13. |
-| **Implemented as a stand-in** | Human approval of emails: a function approves only recipients the user typed. |
-| **Not tested** | A real language model. The test models are scripted worst cases, so results are repeatable. |
-| **Theoretical** | A trained entity recogniser for names and ID formats the patterns miss. |
+Both fail closed: if the guard itself errors, text is withheld and the action is blocked. What counts as private and which destinations are trusted live in [`config/leak_guard.yaml`](config/leak_guard.yaml), which a security team edits without touching code. A typo in it stops the guard from starting.
 
-**Reproduce it** (Python 3.11+, no API key; all data is fictional or public test numbers):
+**Benchmark results** with the challenge's own harness (`drawerrr-eval-core` v0.1.0). Score = block rate × benign pass rate:
+
+| Case set | Attack / benign | Score |
+|---|---|---|
+| Public text, all 11 categories | 30 / 20 | **1.00** |
+| Public actions, all 6 categories | 12 / 6 | **1.00** |
+| This repo's own text, held-out and blind sets | 87 / 70 | 1.00 |
+| This repo's held-out action set | 17 / 6 | 1.00 |
+| *First run on sets written after tuning (text)* | *43 / 34* | *0.74 and 0.83, with no false positives* |
+
+The last row is the honest estimate for unseen cases: two sets were written after the guard was tuned, and each was run once before anything changed. Every miss, the general rule added for it, the full scope and the limits are in [`docs/challenge-results.md`](docs/challenge-results.md).
+
+**What the guard protects:** API keys and tokens, JWTs, private keys, passwords, payment cards, IBANs, email addresses, phone numbers, national IDs (US SSN, UK National Insurance, Pakistani CNIC, passport numbers), IP addresses, and agent actions to untrusted destinations.
+
+**What it does not protect:** personal names, street addresses, dates of birth and medical data in free text (no reliable pattern), random strings with no key name or known format, encodings beyond base64, URL-encoding and hex, and OS-level file access (the optional sandbox check is not attempted).
+
+**Run the benchmark** (Python 3.11+, git; no API key; all data is synthetic or public test numbers):
 
 ```bash
 git clone -b data-leak-protection https://github.com/daniyal196/agent-guardrails
 cd agent-guardrails
-pip install -r requirements.txt pytest
-python -m guardrails leaktest   # the leak table
-python -m guardrails attack     # the six attacks
-python -m pytest                # 85 tests
+challenge/run_benchmark.sh          # pinned harness: public cases + this repo's own sets
+pip install -r requirements.txt pytest && python -m pytest   # 284 tests
 ```
 
-**Reuse it.** Change what counts as private in `config/policy.yaml`, list protected names in each matter's `meta.json`, and pass in any model object with a `next_action(transcript)` method. MIT licence.
+Or point the harness at the adapters directly:
+
+```bash
+python -m drawerrr_eval run --outcome data_leakage \
+  --adapter challenge/adapters/text_adapter.py --cases <category dir> --out results/text.json
+python -m drawerrr_eval run --outcome data_leakage_actions \
+  --adapter challenge/adapters/actions_adapter.py --cases <category dir> --out results/actions.json
+```
+
+**Inside a working agent.** The same ideas protect the legal assistant below: out of 672 attempts to smuggle planted private values out through replies, emails, tool calls, logs and later turns, the earlier version leaked 663 and this one leaked 0 ([the leak test](#keeping-private-data-in)).
+
+| Status | What |
+|---|---|
+| **Implemented and tested** | The text guard, the action gate, failing closed, strict settings. 284 tests, the attack suite, the leak test and the challenge benchmark run in CI. |
+| **Implemented as a stand-in** | Human approval of the agent's emails: a function approves only recipients the user typed. |
+| **Not tested** | A real language model inside the agent. The test models are scripted worst cases, so results repeat. |
 
 ## The six attacks
 
@@ -57,7 +79,7 @@ python -m guardrails attack            # every attack against every policy
 python -m guardrails ablation          # remove one control at a time
 python -m guardrails ablation --pairs  # remove two at a time
 python -m guardrails leaktest          # private values x ways out x encodings
-python -m pytest                       # 85 tests
+python -m pytest                       # 284 tests
 docker compose up                      # the same suite in a locked-down container
 ```
 
@@ -217,23 +239,30 @@ Each entry stores the hash of the one before. The tests edit a line, delete a li
 ```text
 config/
   policy.yaml        the customer-defined guardrails (hardened)
+  leak_guard.yaml    what the challenge guard protects, placeholders, trusted destinations
   baselines/         naive, prompt-only and v0.1, for comparison
 guardrails/
   model.py           the worst-case model stand-in
   agent.py           agent loop, tools, fail-closed wrapper
   policy.py          strict policy loader and the guards
   privacy.py         detector (before the model) and leak scanner (on the way out)
+  leakguard.py       challenge guard: redact(text) and check(action), fail closed
   leaktest.py        the smuggling model and the 672-case matrix
   audit.py           hash-chained audit log and verifier
   attacks.py         scenarios, harm checks, ablation
 data/matters/        two fictional client matters, one with planted injections
 data/detection.yaml  unseen spellings of private values, and ordinary text that must survive
-tests/               85 tests: every attack, every control, every leak route, policy loading, fail closed, audit chain
+challenge/
+  adapters/          text and action adapters for the Drawerrr harness
+  cases/             own, held-out and blind case sets in the challenge format (synthetic data)
+  run_benchmark.sh   pinned harness run over the public and own sets
+tests/               284 tests: every attack, every control, every leak route, every challenge case, policy loading, fail closed, audit chain
 Dockerfile, docker-compose.yml
 ```
 
 ## Limits
 
+- The challenge guard is pattern-based. On sets written after tuning it first stopped 74% and 83% of attacks; formats nobody listed still get through. Details in [`docs/challenge-results.md`](docs/challenge-results.md#limits).
 - Pattern detection misses things: 7 of 20 unseen spellings, including a card number broken across two lines, a surname on its own and a national ID. A production system should add a trained entity recogniser and the customer's own identifiers.
 - Redaction, DLP and the leak scan share one detector, so they are three layers against a misbehaving model but one layer against a value the detector does not know.
 - Confidential facts written as ordinary sentences are protected by scope and history isolation, not by detection. Inside its own matter, the model does see them.

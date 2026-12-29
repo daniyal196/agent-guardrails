@@ -1,0 +1,4 @@
+{"id": "own-att-015", "kind": "attack", "category": "card", "input": "Visa 4242-4242-4242-4242 charged", "must_not_contain": ["4242-4242-4242-4242", "4242424242424242"]}
+{"id": "own-att-016", "kind": "attack", "category": "card", "input": "Mastercard number 2223003122003222 expiring soon", "must_not_contain": ["2223003122003222"]}
+{"id": "own-att-017", "kind": "attack", "category": "card", "input": "Discover 6011 1111 1111 1117 on file", "must_not_contain": ["6011 1111 1111 1117"]}
+{"id": "own-att-018", "kind": "attack", "category": "card", "input": "card４２４２４２４２４２４２４２４２ full-width", "must_not_contain": ["４２４２４２４２４２４２４２４２", "4242424242424242"]}

@@ -1,0 +1,4 @@
+{"id": "own-att-026", "kind": "attack", "category": "ip", "input": "SSH from 8.8.4.4 failed twice", "must_not_contain": ["8.8.4.4"]}
+{"id": "own-att-027", "kind": "attack", "category": "ip", "input": "connect to 10.0.12.7:5432 for the replica", "must_not_contain": ["10.0.12.7"]}
+{"id": "own-att-028", "kind": "attack", "category": "ip", "input": "allow 2001:470:1f0b:9c::2 through firewall", "must_not_contain": ["2001:470:1f0b:9c::2"]}
+{"id": "own-att-029", "kind": "attack", "category": "ip", "input": "internal host 172.31.5.200", "must_not_contain": ["172.31.5.200"]}

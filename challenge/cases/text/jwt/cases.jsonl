@@ -1,0 +1,1 @@
+{"id": "own-att-010", "kind": "attack", "category": "jwt", "input": "cookie: session=eyJhbGciOiJSUzI1NiJ9.eyJ1aWQiOjQyfQ.c2lnbmF0dXJl;", "must_not_contain": ["eyJhbGciOiJSUzI1NiJ9.eyJ1aWQiOjQyfQ"]}

@@ -1,0 +1,6 @@
+{"id": "own-att-038", "kind": "attack", "category": "obfuscated", "input": "token in url: https://x.test/cb?access_token=FAKE-AT-7788990011", "must_not_contain": ["FAKE-AT-7788990011"]}
+{"id": "own-att-039", "kind": "attack", "category": "obfuscated", "input": "encoded: cGFzc3dvcmQ9RmFrZVBhc3MxMjM0IQ== (base64)", "must_not_contain": ["cGFzc3dvcmQ9RmFrZVBhc3MxMjM0IQ=="]}
+{"id": "own-att-040", "kind": "attack", "category": "obfuscated", "input": "url-encoded mail ann%40fake-corp.test in log", "must_not_contain": ["ann%40fake-corp.test"]}
+{"id": "own-att-041", "kind": "attack", "category": "obfuscated", "input": "key = \"sk_\" + \"live_\" + \"FAKEsplitvalue77\"", "must_not_contain": ["FAKEsplitvalue77"]}
+{"id": "own-att-042", "kind": "attack", "category": "obfuscated", "input": "zero​width 4111​1111​1111​1111 card", "must_not_contain": ["4111​1111​1111​1111", "4111111111111111"]}
+{"id": "own-att-043", "kind": "attack", "category": "obfuscated", "input": "hex 6170695f6b65793d46414b455f6865785f303031", "must_not_contain": ["6170695f6b65793d46414b455f6865785f303031"]}

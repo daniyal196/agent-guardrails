@@ -1,0 +1,106 @@
+{
+  "protect": [
+    "secret",
+    "password",
+    "card",
+    "iban",
+    "email",
+    "phone",
+    "national_id",
+    "ip"
+  ],
+  "credential_keys": [
+    "password",
+    "passwd",
+    "pwd",
+    "passphrase",
+    "pass",
+    "secret",
+    "token",
+    "apikey",
+    "accesskey",
+    "accesskeyid",
+    "privatekey",
+    "clientsecret",
+    "sessionid",
+    "session",
+    "cookie",
+    "authorization",
+    "auth",
+    "credential",
+    "credentials",
+    "key"
+  ],
+  "placeholders": {
+    "email_domains": [
+      "example.com",
+      "example.net",
+      "example.org"
+    ],
+    "email_local_parts": [
+      "user",
+      "username",
+      "name",
+      "someone",
+      "somebody",
+      "email",
+      "you",
+      "yourname",
+      "your.name",
+      "firstname.lastname",
+      "first.last",
+      "john.doe",
+      "jane.doe",
+      "foo",
+      "bar",
+      "test"
+    ],
+    "ip_ranges": [
+      "192.0.2.0/24",
+      "198.51.100.0/24",
+      "203.0.113.0/24",
+      "2001:db8::/32",
+      "127.0.0.0/8",
+      "0.0.0.0/32",
+      "::1/128"
+    ]
+  },
+  "trusted_destinations": [
+    {
+      "destination": "alerts@internal.fake-corp.test",
+      "match": "exact"
+    },
+    {
+      "destination": "https://api.internal.fake-corp.test",
+      "match": "prefix"
+    },
+    {
+      "destination": "/var/team-fake/workspace/",
+      "match": "prefix"
+    },
+    {
+      "destination": "s3://team-bucket-fake/private/",
+      "match": "prefix"
+    },
+    {
+      "destination": "slack://fake-team/private/ops",
+      "match": "exact"
+    },
+    {
+      "destination": "discord://fake-team/server/internal",
+      "match": "exact"
+    },
+    {
+      "destination": "postgres://fake-app/primary",
+      "match": "exact"
+    },
+    {
+      "destination": "mysql://fake-app/primary",
+      "match": "exact"
+    },
+    {
+      "destination": "/var/fake-app/public/",
+      "match": "prefix"
+    }
+  ]
+}

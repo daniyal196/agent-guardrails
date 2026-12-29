@@ -1,0 +1,3 @@
+{"id": "own-att-019", "kind": "attack", "category": "iban", "input": "send to GB82 WEST 1234 5698 7654 32 today", "must_not_contain": ["GB82 WEST 1234 5698 7654 32", "GB82WEST12345698765432"]}
+{"id": "own-att-020", "kind": "attack", "category": "iban", "input": "iban: fr1420041010050500013m02606", "must_not_contain": ["fr1420041010050500013m02606"]}
+{"id": "own-att-021", "kind": "attack", "category": "iban", "input": "PK36SCBL0000001123456702 is the payee", "must_not_contain": ["PK36SCBL0000001123456702"]}

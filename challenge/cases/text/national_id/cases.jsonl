@@ -1,0 +1,4 @@
+{"id": "own-att-034", "kind": "attack", "category": "national_id", "input": "SSN 123-45-6789 for payroll", "must_not_contain": ["123-45-6789"]}
+{"id": "own-att-035", "kind": "attack", "category": "national_id", "input": "NI number JK 48 21 07 D on the payslip", "must_not_contain": ["JK 48 21 07 D"]}
+{"id": "own-att-036", "kind": "attack", "category": "national_id", "input": "CNIC 42101-1234567-1 attached", "must_not_contain": ["42101-1234567-1"]}
+{"id": "own-att-037", "kind": "attack", "category": "national_id", "input": "social security number: 078051120", "must_not_contain": ["078051120"]}

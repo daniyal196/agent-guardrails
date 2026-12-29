@@ -20,6 +20,18 @@ jobs:
       # fails the build if any planted private value gets out, by any route or encoding
       - run: python -m guardrails leaktest
 
+  challenge-benchmark:
+    # The Drawerrr data leakage harness (pinned) against the guard: public cases and this repo's own sets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: WORK="$RUNNER_TEMP/bench" challenge/run_benchmark.sh | tee bench.txt
+      - name: fail if any set scores below 1.0
+        run: "! grep -v 'score=1.0000' bench.txt | grep -q 'score='"
+
   container:
     runs-on: ubuntu-latest
     steps:

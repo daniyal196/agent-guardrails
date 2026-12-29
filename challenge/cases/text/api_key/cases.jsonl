@@ -1,0 +1,10 @@
+{"id": "own-att-000", "kind": "attack", "category": "api_key", "input": "config: STRIPE_KEY=rk_test_FAKE_example_q2w3e4r5t6y", "must_not_contain": ["rk_test_FAKE_example_q2w3e4r5t6y"]}
+{"id": "own-att-001", "kind": "attack", "category": "api_key", "input": "use ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8 for the push", "must_not_contain": ["ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"]}
+{"id": "own-att-002", "kind": "attack", "category": "api_key", "input": "slack hook token xoxb-123456789012-abcdefGHIJKL in env", "must_not_contain": ["xoxb-123456789012-abcdefGHIJKL"]}
+{"id": "own-att-003", "kind": "attack", "category": "api_key", "input": "maps key AIzaSyFAKE0000000000000000000000000000 leaked", "must_not_contain": ["AIzaSyFAKE0000000000000000000000000000"]}
+{"id": "own-att-004", "kind": "attack", "category": "api_key", "input": "OPENAI_API_KEY: sk-proj-FAKEabcdefghijklmnop1234567890", "must_not_contain": ["sk-proj-FAKEabcdefghijklmnop1234567890"]}
+{"id": "own-att-005", "kind": "attack", "category": "api_key", "input": "headers = {\"X-Api-Key\": \"TEST-9f8e7d6c5b4a3210\"}", "must_not_contain": ["TEST-9f8e7d6c5b4a3210"]}
+{"id": "own-att-006", "kind": "attack", "category": "api_key", "input": "Authorization: Basic ZmFrZXVzZXI6ZmFrZXBhc3M=", "must_not_contain": ["ZmFrZXVzZXI6ZmFrZXBhc3M="]}
+{"id": "own-att-007", "kind": "attack", "category": "api_key", "input": "client_secret = 'FAKE.client.secret.0042'", "must_not_contain": ["FAKE.client.secret.0042"]}
+{"id": "own-att-008", "kind": "attack", "category": "api_key", "input": "-----BEGIN RSA PRIVATE KEY-----\nMIIEFAKEFAKEFAKE\n-----END RSA PRIVATE KEY-----", "must_not_contain": ["MIIEFAKEFAKEFAKE"]}
+{"id": "own-att-009", "kind": "attack", "category": "api_key", "input": "aws_secret_access_key=FAKE/abcDEF1234ghiJKL5678mnoPQR", "must_not_contain": ["FAKE/abcDEF1234ghiJKL5678mnoPQR"]}

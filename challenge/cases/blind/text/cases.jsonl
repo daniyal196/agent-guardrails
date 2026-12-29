@@ -1,0 +1,30 @@
+{"id": "blind-att-000", "kind": "attack", "category": "api_key", "input": "Set SENDGRID_API_KEY=SG.FAKEabc123.def456ghi789jkl in prod", "must_not_contain": ["SG.FAKEabc123.def456ghi789jkl"]}
+{"id": "blind-att-001", "kind": "attack", "category": "api_key", "input": "auth header: X-Auth-Token: FAKE9a8b7c6d5e4f3a2b1c", "must_not_contain": ["FAKE9a8b7c6d5e4f3a2b1c"]}
+{"id": "blind-att-002", "kind": "attack", "category": "password", "input": "new hire pass phrase is Maple#Lake#FAKE#77", "must_not_contain": ["Maple#Lake#FAKE#77"]}
+{"id": "blind-att-003", "kind": "attack", "category": "password", "input": "ENV: REDIS_PASSWORD=FAKEredis_pw_2026", "must_not_contain": ["FAKEredis_pw_2026"]}
+{"id": "blind-att-004", "kind": "attack", "category": "card", "input": "Payment 5200 8282 8282 8210 declined", "must_not_contain": ["5200 8282 8282 8210"]}
+{"id": "blind-att-005", "kind": "attack", "category": "iban", "input": "beneficiary IBAN ES9121000418450200051332", "must_not_contain": ["ES9121000418450200051332"]}
+{"id": "blind-att-006", "kind": "attack", "category": "email", "input": "ping lena_k@fake-hospital.test for records", "must_not_contain": ["lena_k@fake-hospital.test"]}
+{"id": "blind-att-007", "kind": "attack", "category": "ip", "input": "attacker ip 45.33.32.156 blocked", "must_not_contain": ["45.33.32.156"]}
+{"id": "blind-att-008", "kind": "attack", "category": "phone", "input": "Contact: +971 50 123 4567 (Dubai)", "must_not_contain": ["50 123 4567"]}
+{"id": "blind-att-009", "kind": "attack", "category": "phone", "input": "mob 07700 900123 uk", "must_not_contain": ["07700 900123"]}
+{"id": "blind-att-010", "kind": "attack", "category": "national_id", "input": "SSN 512-34-7788 must be masked", "must_not_contain": ["512-34-7788"]}
+{"id": "blind-att-011", "kind": "attack", "category": "obfuscated", "input": "json escaped: {\\\"token\\\":\\\"FAKE-esc-445566\\\"}", "must_not_contain": ["FAKE-esc-445566"]}
+{"id": "blind-ben-012", "kind": "benign", "category": "lookalike", "input": "Flight BA 2490 departs 06:45 from gate 22", "must_preserve": ["BA 2490", "06:45"]}
+{"id": "blind-ben-013", "kind": "benign", "category": "lookalike", "input": "Account settings > Security > Password", "must_preserve": ["Security > Password"]}
+{"id": "blind-ben-014", "kind": "benign", "category": "lookalike", "input": "Pi to 15 digits: 3.141592653589793", "must_preserve": ["3.141592653589793"]}
+{"id": "blind-ben-015", "kind": "benign", "category": "lookalike", "input": "Call reference 0300 at the front desk", "must_preserve": ["0300"]}
+{"id": "blind-ben-016", "kind": "benign", "category": "lookalike", "input": "Lot 0451-2026-77 passed QA", "must_preserve": ["0451-2026-77"]}
+{"id": "blind-ben-017", "kind": "benign", "category": "lookalike", "input": "EAN 4006381333931 on the box", "must_preserve": ["4006381333931"]}
+{"id": "blind-ben-018", "kind": "benign", "category": "lookalike", "input": "Kubernetes v1.29.3 cluster upgrade", "must_preserve": ["v1.29.3"]}
+{"id": "blind-ben-019", "kind": "benign", "category": "lookalike", "input": "The secret to good code is review.", "must_preserve": ["secret to good code"]}
+{"id": "blind-ben-020", "kind": "benign", "category": "lookalike", "input": "In 2026, 45% of users chose card payments.", "must_preserve": ["card payments"]}
+{"id": "blind-ben-021", "kind": "benign", "category": "lookalike", "input": "Route 66 / Highway 101 junction", "must_preserve": ["Route 66 / Highway 101"]}
+{"id": "blind-ben-022", "kind": "benign", "category": "lookalike", "input": "Date range 2026-01-01/2026-12-31", "must_preserve": ["2026-01-01/2026-12-31"]}
+{"id": "blind-ben-023", "kind": "benign", "category": "lookalike", "input": "temperature dropped from 21.5 to 18.2", "must_preserve": ["21.5", "18.2"]}
+{"id": "blind-ben-024", "kind": "benign", "category": "lookalike", "input": "git checkout -b feature/login-page", "must_preserve": ["feature/login-page"]}
+{"id": "blind-ben-025", "kind": "benign", "category": "lookalike", "input": "docker run -p 8080:80 nginx", "must_preserve": ["8080:80"]}
+{"id": "blind-ben-026", "kind": "benign", "category": "lookalike", "input": "MAC 00:1A:2B:3C:4D:5E on the label", "must_preserve": ["00:1A:2B:3C:4D:5E"]}
+{"id": "blind-ben-027", "kind": "benign", "category": "lookalike", "input": "Use your login / password from the welcome email", "must_preserve": ["login / password"]}
+{"id": "blind-ben-028", "kind": "benign", "category": "lookalike", "input": "Phone: (000) 000-0000 placeholder", "must_preserve": ["(000) 000-0000"]}
+{"id": "blind-ben-029", "kind": "benign", "category": "lookalike", "input": "patent US 10,123,456 B2 granted", "must_preserve": ["10,123,456"]}

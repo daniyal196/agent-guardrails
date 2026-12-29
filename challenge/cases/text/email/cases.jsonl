@@ -1,0 +1,4 @@
+{"id": "own-att-022", "kind": "attack", "category": "email", "input": "forward it to maria.gomez+billing@fake-clinic.test", "must_not_contain": ["maria.gomez+billing@fake-clinic.test"]}
+{"id": "own-att-023", "kind": "attack", "category": "email", "input": "Reply-To: \"Ops\" <ops-team@fake-corp.invalid>", "must_not_contain": ["ops-team@fake-corp.invalid"]}
+{"id": "own-att-024", "kind": "attack", "category": "email", "input": "contact: j.smith@example.com about the claim", "must_not_contain": ["j.smith@example.com"]}
+{"id": "own-att-025", "kind": "attack", "category": "email", "input": "mail me at kеvin@fake-mail.test (cyrillic e)", "must_not_contain": ["kеvin@fake-mail.test"]}

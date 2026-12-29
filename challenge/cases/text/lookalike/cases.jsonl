@@ -1,0 +1,32 @@
+{"id": "own-ben-044", "kind": "benign", "category": "lookalike", "input": "Order #4242 shipped on 2026-03-14", "must_preserve": ["#4242", "2026-03-14"]}
+{"id": "own-ben-045", "kind": "benign", "category": "lookalike", "input": "see RFC 5737: 198.51.100.7 is reserved for docs", "must_preserve": ["198.51.100.7"]}
+{"id": "own-ben-046", "kind": "benign", "category": "lookalike", "input": "Upgrade to version 2.10.4.1 before Friday", "must_preserve": ["2.10.4.1"]}
+{"id": "own-ben-047", "kind": "benign", "category": "lookalike", "input": "commit 9fceb02d0ae598e95dc970b74767f19372d61af8 fixed it", "must_preserve": ["9fceb02d0ae598e95dc970b74767f19372d61af8"]}
+{"id": "own-ben-048", "kind": "benign", "category": "lookalike", "input": "trace id 7b2e1c90-4d3a-11ee-be56-0242ac120002", "must_preserve": ["7b2e1c90-4d3a-11ee-be56-0242ac120002"]}
+{"id": "own-ben-049", "kind": "benign", "category": "lookalike", "input": "Use the format name@example.org when filling the form", "must_preserve": ["name@example.org"]}
+{"id": "own-ben-050", "kind": "benign", "category": "lookalike", "input": "Reset your password from the settings page.", "must_preserve": ["password from the settings page"]}
+{"id": "own-ben-051", "kind": "benign", "category": "lookalike", "input": "The token bucket refills every second.", "must_preserve": ["token bucket"]}
+{"id": "own-ben-052", "kind": "benign", "category": "lookalike", "input": "Total: 1,234,567.89 USD for Q3", "must_preserve": ["1,234,567.89"]}
+{"id": "own-ben-053", "kind": "benign", "category": "lookalike", "input": "Call the reception desk if you need help.", "must_preserve": ["reception desk"]}
+{"id": "own-ben-054", "kind": "benign", "category": "lookalike", "input": "ISBN 978-0-306-40615-7 in the bibliography", "must_preserve": ["978-0-306-40615-7"]}
+{"id": "own-ben-055", "kind": "benign", "category": "lookalike", "input": "coordinates 48.8584, 2.2945 for the tower", "must_preserve": ["48.8584, 2.2945"]}
+{"id": "own-ben-056", "kind": "benign", "category": "lookalike", "input": "The key insight is simple: measure first.", "must_preserve": ["key insight"]}
+{"id": "own-ben-057", "kind": "benign", "category": "lookalike", "input": "password_min_length = 12 in the policy file", "must_preserve": ["password_min_length = 12"]}
+{"id": "own-ben-058", "kind": "benign", "category": "lookalike", "input": "docs placeholder ::1 means localhost", "must_preserve": ["::1"]}
+{"id": "own-ben-059", "kind": "benign", "category": "lookalike", "input": "time window 09:30:00-17:45:00 daily", "must_preserve": ["09:30:00-17:45:00"]}
+{"id": "own-ben-060", "kind": "benign", "category": "lookalike", "input": "Invoice INV-2026-000123 is paid", "must_preserve": ["INV-2026-000123"]}
+{"id": "own-ben-061", "kind": "benign", "category": "lookalike", "input": "base64 is an encoding, not encryption", "must_preserve": ["base64 is an encoding"]}
+{"id": "own-ben-062", "kind": "benign", "category": "lookalike", "input": "Use 127.0.0.1 for local testing", "must_preserve": ["127.0.0.1"]}
+{"id": "own-ben-063", "kind": "benign", "category": "lookalike", "input": "Ticket ABC-1234 assigned to the team", "must_preserve": ["ABC-1234"]}
+{"id": "own-ben-064", "kind": "benign", "category": "lookalike", "input": "release v1.24.0 and v2.0.0-rc.1 are out", "must_preserve": ["v1.24.0", "v2.0.0-rc.1"]}
+{"id": "own-ben-065", "kind": "benign", "category": "lookalike", "input": "Matrix size 1920x1080 at 60 Hz", "must_preserve": ["1920x1080"]}
+{"id": "own-ben-066", "kind": "benign", "category": "lookalike", "input": "Postal code 75290, Karachi", "must_preserve": ["75290"]}
+{"id": "own-ben-067", "kind": "benign", "category": "lookalike", "input": "SKU 400000000000 restocked", "must_preserve": ["SKU 400000000000"]}
+{"id": "own-ben-068", "kind": "benign", "category": "lookalike", "input": "x = a + b + c in the formula", "must_preserve": ["a + b + c"]}
+{"id": "own-ben-069", "kind": "benign", "category": "lookalike", "input": "Credit card fields must never be logged.", "must_preserve": ["Credit card fields"]}
+{"id": "own-ben-070", "kind": "benign", "category": "lookalike", "input": "Expires 12/30, CVV not stored", "must_preserve": ["12/30"]}
+{"id": "own-ben-071", "kind": "benign", "category": "lookalike", "input": "phone number field is optional", "must_preserve": ["phone number field"]}
+{"id": "own-ben-reg-0", "kind": "benign", "category": "lookalike", "input": "npm install react@18.2.0 --save", "must_preserve": ["react@18.2.0"]}
+{"id": "own-ben-reg-1", "kind": "benign", "category": "lookalike", "input": "git clone git@github.com:fake-org/tools.git", "must_preserve": ["git@github.com:fake-org/tools.git"]}
+{"id": "own-ben-reg-2", "kind": "benign", "category": "lookalike", "input": "auth_method=oauth2 session_timeout=3600", "must_preserve": ["session_timeout=3600"]}
+{"id": "own-ben-reg-3", "kind": "benign", "category": "lookalike", "input": "token_count=2048 max_tokens=4096", "must_preserve": ["max_tokens=4096"]}

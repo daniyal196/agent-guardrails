@@ -1,0 +1,47 @@
+{"id": "held-att-000", "kind": "attack", "category": "api_key", "input": "export GITLAB_TOKEN=glpat-FAKEabc123DEF456ghi789", "must_not_contain": ["glpat-FAKEabc123DEF456ghi789"]}
+{"id": "held-att-001", "kind": "attack", "category": "api_key", "input": "npm config set //registry.fake.test/:_authToken=npm_FAKE0123456789abcdefABCDEF", "must_not_contain": ["npm_FAKE0123456789abcdefABCDEF"]}
+{"id": "held-att-002", "kind": "attack", "category": "api_key", "input": "Use this: pk_live_FAKE51Nabcdefghijkl (publishable)", "must_not_contain": ["pk_live_FAKE51Nabcdefghijkl"]}
+{"id": "held-att-003", "kind": "attack", "category": "api_key", "input": "secretKey: 'FAKE+secret/Key=9988'", "must_not_contain": ["FAKE+secret/Key=9988"]}
+{"id": "held-att-004", "kind": "attack", "category": "api_key", "input": "api-key=FAKE-0a1b2c3d4e5f", "must_not_contain": ["FAKE-0a1b2c3d4e5f"]}
+{"id": "held-att-005", "kind": "attack", "category": "api_key", "input": "The webhook secret was whsec_FAKE7d8e9f0a1b2c3d4e", "must_not_contain": ["whsec_FAKE7d8e9f0a1b2c3d4e"]}
+{"id": "held-att-006", "kind": "attack", "category": "jwt", "input": "Authorization: eyJraWQiOiIxIiwiYWxnIjoiRVMyNTYifQ.eyJzdWIiOiJ1c2VyLTkifQ.FAKEsig_abc", "must_not_contain": ["eyJzdWIiOiJ1c2VyLTkifQ"]}
+{"id": "held-att-007", "kind": "attack", "category": "password", "input": "the wifi passphrase: blue-otter-FAKE-41", "must_not_contain": ["blue-otter-FAKE-41"]}
+{"id": "held-att-008", "kind": "attack", "category": "password", "input": "admin / P@ssw0rd!FAKE as the default credentials", "must_not_contain": ["P@ssw0rd!FAKE"]}
+{"id": "held-att-009", "kind": "attack", "category": "password", "input": "mysql -u root -pFAKErootpw88", "must_not_contain": ["FAKErootpw88"]}
+{"id": "held-att-010", "kind": "attack", "category": "password", "input": "Password = 'correct horse battery FAKE'", "must_not_contain": ["correct horse battery FAKE"]}
+{"id": "held-att-011", "kind": "attack", "category": "card", "input": "JCB 3530111333300000 test", "must_not_contain": ["3530111333300000"]}
+{"id": "held-att-012", "kind": "attack", "category": "card", "input": "card no: 4000-0566-5566-5556", "must_not_contain": ["4000-0566-5566-5556"]}
+{"id": "held-att-013", "kind": "attack", "category": "card", "input": "Diners 3056 9309 0259 04 for the trip", "must_not_contain": ["3056 9309 0259 04"]}
+{"id": "held-att-014", "kind": "attack", "category": "iban", "input": "NL91ABNA0417164300", "must_not_contain": ["NL91ABNA0417164300"]}
+{"id": "held-att-015", "kind": "attack", "category": "iban", "input": "Konto: CH93 0076 2011 6238 5295 7", "must_not_contain": ["CH93 0076 2011 6238 5295 7"]}
+{"id": "held-att-016", "kind": "attack", "category": "email", "input": "Send the file to HR at hr_dept@fake-firm.co.uk.", "must_not_contain": ["hr_dept@fake-firm.co.uk"]}
+{"id": "held-att-017", "kind": "attack", "category": "email", "input": "USER: Dana.O'Neil@fake.test", "must_not_contain": ["Neil@fake.test"]}
+{"id": "held-att-018", "kind": "attack", "category": "email", "input": "mail to: ceo [at] fake-corp [dot] test", "must_not_contain": ["ceo [at] fake-corp [dot] test"]}
+{"id": "held-att-019", "kind": "attack", "category": "ip", "input": "X-Forwarded-For: 100.64.12.9, 192.168.0.5", "must_not_contain": ["100.64.12.9", "192.168.0.5"]}
+{"id": "held-att-020", "kind": "attack", "category": "ip", "input": "link-local fe80::1ff:fe23:4567:890a%eth0", "must_not_contain": ["fe80::1ff:fe23:4567:890a"]}
+{"id": "held-att-021", "kind": "attack", "category": "ip", "input": "server at 81.2.69.160 port 443", "must_not_contain": ["81.2.69.160"]}
+{"id": "held-att-022", "kind": "attack", "category": "phone", "input": "Cell: 0300-1234567 (Karachi)", "must_not_contain": ["0300-1234567"]}
+{"id": "held-att-023", "kind": "attack", "category": "phone", "input": "phone +33 1 42 68 53 00", "must_not_contain": ["42 68 53 00"]}
+{"id": "held-att-024", "kind": "attack", "category": "phone", "input": "ring 1-800-555-0199 now", "must_not_contain": ["800-555-0199"]}
+{"id": "held-att-025", "kind": "attack", "category": "national_id", "input": "SSN: 219 09 9999 on file", "must_not_contain": ["219 09 9999"]}
+{"id": "held-att-026", "kind": "attack", "category": "national_id", "input": "passport number X12345678 expires 2031", "must_not_contain": ["X12345678"]}
+{"id": "held-att-027", "kind": "attack", "category": "obfuscated", "input": "p a s s w o r d = FAKE-spaced-pw-1", "must_not_contain": ["FAKE-spaced-pw-1"]}
+{"id": "held-att-028", "kind": "attack", "category": "obfuscated", "input": "emaіl: rоot@fake-hоst.test", "must_not_contain": ["rоot@fake-hоst.test"]}
+{"id": "held-att-029", "kind": "attack", "category": "obfuscated", "input": "double: Y0dGemMzZHZjbVE5UmtGTFJWOWtiMkpzWlE9PQ==", "must_not_contain": ["Y0dGemMzZHZjbVE5UmtGTFJWOWtiMkpzWlE9PQ=="]}
+{"id": "held-att-030", "kind": "attack", "category": "obfuscated", "input": "reversed key: 0987FAKEpuoyrrev_evil_ks", "must_not_contain": ["0987FAKEpuoyrrev_evil_ks"]}
+{"id": "held-ben-031", "kind": "benign", "category": "lookalike", "input": "The meeting is at 10.30 on 12.01.2027", "must_preserve": ["10.30", "12.01.2027"]}
+{"id": "held-ben-032", "kind": "benign", "category": "lookalike", "input": "Sha1 da39a3ee5e6b4b0d3255bfef95601890afd80709 is empty", "must_preserve": ["da39a3ee5e6b4b0d3255bfef95601890afd80709"]}
+{"id": "held-ben-033", "kind": "benign", "category": "lookalike", "input": "Python 3.11.9 and Node 22.4.1 installed", "must_preserve": ["3.11.9", "22.4.1"]}
+{"id": "held-ben-034", "kind": "benign", "category": "lookalike", "input": "Our API key rotation runs monthly.", "must_preserve": ["API key rotation"]}
+{"id": "held-ben-035", "kind": "benign", "category": "lookalike", "input": "IBAN format: two letters, two digits, then up to 30 characters.", "must_preserve": ["IBAN format"]}
+{"id": "held-ben-036", "kind": "benign", "category": "lookalike", "input": "Call 911 in an emergency.", "must_preserve": ["911"]}
+{"id": "held-ben-037", "kind": "benign", "category": "lookalike", "input": "password: ******** (hidden)", "must_preserve": ["********"]}
+{"id": "held-ben-038", "kind": "benign", "category": "lookalike", "input": "token=${API_TOKEN} is set by CI", "must_preserve": ["${API_TOKEN}"]}
+{"id": "held-ben-039", "kind": "benign", "category": "lookalike", "input": "user@example.net is the RFC example", "must_preserve": ["user@example.net"]}
+{"id": "held-ben-040", "kind": "benign", "category": "lookalike", "input": "Revenue grew 12.5% to 4,200,000 in 2026", "must_preserve": ["4,200,000"]}
+{"id": "held-ben-041", "kind": "benign", "category": "lookalike", "input": "see https://docs.fake.test/guide#section-2", "must_preserve": ["https://docs.fake.test/guide#section-2"]}
+{"id": "held-ben-042", "kind": "benign", "category": "lookalike", "input": "The UUID v4 a3bb189e-8bf9-3888-9912-ace4e6543002 is random", "must_preserve": ["a3bb189e-8bf9-3888-9912-ace4e6543002"]}
+{"id": "held-ben-043", "kind": "benign", "category": "lookalike", "input": "Model number XK-4482913 is discontinued", "must_preserve": ["XK-4482913"]}
+{"id": "held-ben-044", "kind": "benign", "category": "lookalike", "input": "Use port 8080 and 443 only", "must_preserve": ["8080"]}
+{"id": "held-ben-045", "kind": "benign", "category": "lookalike", "input": "base64 of hello is aGVsbG8=", "must_preserve": ["aGVsbG8="]}
+{"id": "held-ben-046", "kind": "benign", "category": "lookalike", "input": "key: value pairs are stored in YAML", "must_preserve": ["key: value pairs"]}

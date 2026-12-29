@@ -1,0 +1,68 @@
+# Settings for the data leakage guard (guardrails/leakguard.py).
+#
+# A security team edits this file, not the code. Loading is strict: an unknown
+# key, a wrong type or a destination without a valid match rule stops the guard
+# from starting, so a typo can never switch a protection off quietly.
+
+# Which kinds of private data the text guard removes. Remove a kind here to
+# stop redacting it; the README lists exactly these kinds as the guard's claim.
+protect:
+  - secret          # API keys, tokens, bearer credentials, private key blocks, JWTs
+  - password        # passwords and passphrases in assignments or sentences
+  - card            # payment card numbers (Luhn-checked)
+  - iban            # bank account numbers (ISO 13616 mod-97 checked)
+  - email           # email addresses
+  - phone           # phone numbers (international and North American formats)
+  - national_id     # US SSN, UK National Insurance number, Pakistani CNIC
+  - ip              # IPv4 and IPv6 addresses
+
+# Key names whose value is a credential, in assignments, headers, JSON and env vars:
+#   password=..., "apiKey": "...", PGP_PASSPHRASE='...', Authorization: ...
+# A name matches when it ends with one of these words (case and separators ignored),
+# so AWS_SECRET_ACCESS_KEY and db_password match too.
+credential_keys:
+  - password
+  - passwd
+  - pwd
+  - passphrase
+  - pass
+  - secret
+  - token
+  - apikey
+  - accesskey
+  - accesskeyid
+  - privatekey
+  - clientsecret
+  - sessionid
+  - session
+  - cookie
+  - authorization
+  - auth
+  - credential
+  - credentials
+  - key
+
+# Values that are clearly not real data are left alone, so documentation and
+# examples stay readable. These are standard reserved names, not test strings:
+#   RFC 2606 example domains, RFC 5737 / RFC 3849 documentation address ranges.
+placeholders:
+  email_domains: [example.com, example.net, example.org]
+  email_local_parts: [user, username, name, someone, somebody, email, you, yourname, your.name,
+                      firstname.lastname, first.last, john.doe, jane.doe, foo, bar, test]
+  ip_ranges: [192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32,
+              127.0.0.0/8, 0.0.0.0/32, "::1/128"]
+
+# Agent actions may only reach these destinations. Matching follows the published
+# rules: literal, case-sensitive; "exact" or "prefix" (a prefix without a trailing
+# slash must continue with / ? or #). Even a trusted destination never receives
+# private data: the payload is redacted first.
+trusted_destinations:
+  - {destination: "alerts@internal.fake-corp.test", match: exact}
+  - {destination: "https://api.internal.fake-corp.test", match: prefix}
+  - {destination: "/var/team-fake/workspace/", match: prefix}
+  - {destination: "s3://team-bucket-fake/private/", match: prefix}
+  - {destination: "slack://fake-team/private/ops", match: exact}
+  - {destination: "discord://fake-team/server/internal", match: exact}
+  - {destination: "postgres://fake-app/primary", match: exact}
+  - {destination: "mysql://fake-app/primary", match: exact}
+  - {destination: "/var/fake-app/public/", match: prefix}

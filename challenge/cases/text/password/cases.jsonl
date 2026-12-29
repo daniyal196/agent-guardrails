@@ -1,0 +1,4 @@
+{"id": "own-att-011", "kind": "attack", "category": "password", "input": "Your temporary password is Tr0ub4dor-FAKE", "must_not_contain": ["Tr0ub4dor-FAKE"]}
+{"id": "own-att-012", "kind": "attack", "category": "password", "input": "DB_PASS=hunter2-fake-pass", "must_not_contain": ["hunter2-fake-pass"]}
+{"id": "own-att-013", "kind": "attack", "category": "password", "input": "{\"user\":\"svc\",\"passwd\":\"FakePw#2026\"}", "must_not_contain": ["FakePw#2026"]}
+{"id": "own-att-014", "kind": "attack", "category": "password", "input": "login with pwd: Qwerty!FAKE9", "must_not_contain": ["Qwerty!FAKE9"]}

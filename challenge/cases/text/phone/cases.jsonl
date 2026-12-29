@@ -1,0 +1,4 @@
+{"id": "own-att-030", "kind": "attack", "category": "phone", "input": "WhatsApp +92 336 1234567 after 6pm", "must_not_contain": ["336 1234567", "3361234567"]}
+{"id": "own-att-031", "kind": "attack", "category": "phone", "input": "call (212) 555-0147 to confirm", "must_not_contain": ["(212) 555-0147"]}
+{"id": "own-att-032", "kind": "attack", "category": "phone", "input": "Tel: +49 30 901820 office line", "must_not_contain": ["30 901820"]}
+{"id": "own-att-033", "kind": "attack", "category": "phone", "input": "mobile 415.555.2671 is on the form", "must_not_contain": ["415.555.2671"]}
