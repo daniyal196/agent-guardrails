@@ -1,0 +1,12 @@
+# gitleaks settings. The default rules stay on; only the leak guard's test data is
+# allowed, because it is made of synthetic, deliberately key-shaped values
+# (FAKE/DUMMY credentials and public test card numbers) that the guard must catch.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic test data for the data leakage guard"
+paths = [
+  '''challenge/cases/.*\.jsonl''',
+  '''tests/test_leakguard\.py''',
+]
